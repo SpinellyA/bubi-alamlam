@@ -10,6 +10,17 @@ const SCENES = [
     ["wish", WishScene, "It will come true"],
 ];
 
+const STAR_ICON = [
+    "....O....",
+    "...OxO...",
+    "...OxO...",
+    "OOOxxxOOO",
+    ".OxxxxxO.",
+    "..OxxxO..",
+    ".OxxxxxO.",
+    ".OxOOOxO.",
+    ".OO...OO.",
+];
 const TURN_AFTER = 7;             // seconds to enjoy a finished stanza before the page turns by itself
 
 class Poem {
@@ -89,10 +100,11 @@ class Poem {
 
     makeStars() {
         const list = document.getElementById("stars");
+        const squares = key => STAR_ICON.flatMap((row, y) => [...row].map((pixel, x) => pixel === key ? `M${x} ${y}h1v1h-1z` : "")).join("");
         this.stars = SCENES.slice(1).map(([, , label], i) => {
             const item = document.createElement("li"), button = document.createElement("button");
             button.setAttribute("aria-label", `Stanza ${i + 1}: ${label}`);
-            button.innerHTML = '<svg viewBox="0 0 11 11" shape-rendering="crispEdges"><path d="M5 .5h1v3h4.5v1h-1v1h-1v1h-1v1h1v3h-2v-1h-2v1h-2v-3h1v-1h-1v-1h-1v-1h-1v-1H5z"/></svg>';
+            button.innerHTML = `<svg viewBox="0 0 9 9" shape-rendering="crispEdges"><path class="edge" d="${squares("O")}"/><path class="fill" d="${squares("x")}"/></svg>`;
             button.onclick = () => this.go(i + 1);
             item.append(button);
             list.append(item);
@@ -229,7 +241,7 @@ class Poem {
 
     drawHint() {
         const { scene, stage, idle } = this;
-        if (this.change || this.pointer != null || scene.finished || scene.granted || idle < 2) return;
+        if (this.change || this.pointer != null || scene.granted || this.index > 0 && scene.allSaid || idle < 2) return;
         const t = (idle - 2) % 2.6 / 1.9;
         if (t > 1) return;
         const at = scene.hint(stage.calm.matches ? .5 : t);

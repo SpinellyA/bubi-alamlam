@@ -195,21 +195,25 @@ button svg {
 #stars svg {
     width: 18px;
     height: 18px;
-    fill: none;
-    stroke: var(--ink);
-    stroke-width: 1;
     opacity: .75;
     transition: opacity .3s;
 }
 
-#stars .lit svg {
+#stars .fill {
+    fill: none;
+}
+
+#stars .lit .fill {
     fill: var(--rose);
+}
+
+#stars .lit svg {
     opacity: 1;
 }
 
 #stars [aria-current] svg {
-    width: 24px;
-    height: 24px;
+    width: 27px;
+    height: 27px;
     opacity: 1;
 }
 
