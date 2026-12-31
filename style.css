@@ -1,0 +1,328 @@
+@font-face {
+    font-family: "Klee One";
+    src: url("fonts/klee-one.woff2") format("woff2");
+    font-weight: 600;
+    font-display: block;
+}
+
+@font-face {
+    font-family: "Pixelify Sans";
+    src: url("fonts/pixelify-sans.woff2") format("woff2");
+    font-weight: 600;
+    font-display: block;
+}
+
+:root {
+    --milk: #fff6f1;
+    --plum: #3a2238;
+    --lamp: #ffd9a0;
+    --rose: #ee9fb2;
+    --teal: #17656a;
+
+    --ink: var(--milk);          /* the poem's colour in this scene */
+    --glow: var(--lamp);         /* focus rings, the lit arrow */
+    --text-top: 60vh;            /* set by stage.js: where the calm ground starts on a phone */
+}
+
+/* Daylight scenes read in plum, night scenes in milk. */
+body:is([data-scene="shoulder"], [data-scene="meow"], [data-scene="kiss"], [data-scene="peek"]) {
+    --ink: var(--plum);
+    --glow: var(--teal);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+}
+
+::selection {
+    background: var(--rose);
+    color: var(--plum);
+}
+
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #0c2733;
+}
+
+body {
+    color: var(--ink);
+    font-family: "Klee One", "Segoe Print", sans-serif;
+    font-weight: 600;
+    -webkit-tap-highlight-color: transparent;
+}
+
+#stage {
+    position: fixed;
+    top: 0;
+    left: 0;
+    image-rendering: pixelated;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* ---------- the poem ---------- */
+
+.stanza {
+    position: fixed;
+    top: var(--text-top);
+    left: max(24px, env(safe-area-inset-left));
+    right: 24px;
+    max-width: 30rem;
+    margin-inline: auto;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity .35s;
+}
+
+.stanza.here {
+    opacity: 1;
+}
+
+.stanza p {
+    font-size: clamp(1.0625rem, .8rem + 2vmin, 1.375rem);
+    line-height: 1.5;
+    text-wrap: balance;
+    opacity: 0;
+    translate: 0 8px;
+}
+
+.stanza p + p {
+    margin-top: .2em;
+}
+
+.stanza p.inset {
+    padding-left: 1.5em;
+}
+
+.stanza p.said {
+    opacity: 1;
+    translate: 0 0;
+    transition: opacity .7s cubic-bezier(.22, 1, .36, 1), translate .7s cubic-bezier(.22, 1, .36, 1);
+}
+
+header.stanza {
+    text-align: center;
+}
+
+h1 {
+    font-family: "Pixelify Sans", sans-serif;
+    font-size: clamp(1.75rem, 9.4vw, 4rem);
+    font-weight: 600;
+    line-height: 1.1;
+}
+
+h1 span {
+    display: block;                 /* breaks at the comma, the way it is said */
+    white-space: nowrap;
+}
+
+header.stanza p {
+    margin-top: .8em;
+    color: #f9c6d0;
+}
+
+/* The two lines that carry the whole poem get room of their own. */
+[data-scene="wish"].stanza p {
+    font-size: clamp(1.25rem, .9rem + 2.4vmin, 1.625rem);
+}
+
+[data-scene="wish"].stanza p + p {
+    margin-top: 1em;
+}
+
+[data-scene="wish"].stanza p.inset.said {
+    transition-duration: 1.8s;
+}
+
+@media (max-height: 740px) and (max-aspect-ratio: 1/1) {
+    .stanza p {
+        font-size: 1.0625rem;
+        line-height: 1.4;
+    }
+}
+
+/* ---------- finding the way ---------- */
+
+button {
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+button:focus-visible {
+    outline: 3px solid var(--glow);
+    outline-offset: -5px;
+}
+
+button svg {
+    fill: currentColor;
+}
+
+#path {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(6px, env(safe-area-inset-bottom));
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: opacity .6s;
+}
+
+#stars {
+    display: flex;
+    padding: 0;
+    list-style: none;
+}
+
+#stars button {
+    width: 34px;
+}
+
+#stars svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: var(--ink);
+    stroke-width: 1;
+    opacity: .75;
+    transition: opacity .3s;
+}
+
+#stars .lit svg {
+    fill: var(--rose);
+    opacity: 1;
+}
+
+#stars [aria-current] svg {
+    width: 24px;
+    height: 24px;
+    opacity: 1;
+}
+
+.arrow svg {
+    width: 24px;
+    height: 24px;
+    opacity: .7;
+    transition: opacity .3s;
+}
+
+.arrow:hover svg,
+#sound:hover svg,
+#stars button:hover svg {
+    opacity: 1;
+}
+
+.arrow[disabled] {
+    visibility: hidden;
+}
+
+#next.ready svg {
+    opacity: 1;
+    animation: nudge 1.6s steps(3) infinite;
+}
+
+@keyframes nudge {
+    50% { translate: 6px 0; }
+}
+
+#sound {
+    position: fixed;
+    top: max(8px, env(safe-area-inset-top));
+    right: 10px;
+}
+
+#sound svg {
+    width: 24px;
+    height: 20px;
+    opacity: .75;
+}
+
+#sound[aria-pressed="true"] .mute,
+#sound[aria-pressed="false"] .waves {
+    display: none;
+}
+
+body[data-scene="title"] :is(#back, #stars) {
+    display: none;
+}
+
+/* While the wish comes true there is nothing on screen but the wish. */
+body.hush :is(#path, #sound) {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ---------- wide screens: the poem on the wall, the two of them beside it ---------- */
+
+@media (min-aspect-ratio: 1/1) {
+    .stanza {
+        top: 44%;
+        left: max(7vw, env(safe-area-inset-left));
+        right: auto;
+        width: 36vw;
+        max-width: none;
+        margin: 0;
+        translate: 0 -50%;
+    }
+
+    .stanza p,
+    [data-scene="wish"].stanza p {
+        font-size: clamp(1.0625rem, .35rem + 1.5vw, 2rem);
+        line-height: 1.55;
+    }
+
+    /* Above the kitchen tiles, and in the dark part of the dawn. */
+    .stanza:is([data-scene="kiss"], [data-scene="wish"]) {
+        top: 25%;
+    }
+
+    header.stanza {
+        width: 46vw;
+        text-align: left;
+    }
+
+    h1 {
+        font-size: clamp(2rem, 4.6vw, 6rem);
+    }
+}
+
+/* A phone held sideways: tighter lines, higher up the wall. */
+@media (min-aspect-ratio: 1/1) and (max-height: 500px) {
+    .stanza {
+        top: 35%;
+        width: 40vw;
+    }
+
+    .stanza:is([data-scene="kiss"], [data-scene="wish"]) {
+        top: 23%;
+    }
+
+    .stanza p,
+    [data-scene="wish"].stanza p {
+        font-size: 1rem;
+        line-height: 1.35;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stanza p {
+        translate: 0 0;
+    }
+
+    #next.ready svg {
+        animation: none;
+    }
+}

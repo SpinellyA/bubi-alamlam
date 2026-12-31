@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#0C2733">
+    <meta name="robots" content="noindex">
+    <title>My Bubi Alamlam, Sumsum</title>
+    <link rel="icon" href="art/icon.png">
+    <link rel="preload" href="fonts/klee-one.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body data-scene="title">
+    <canvas id="stage" aria-hidden="true"></canvas>
+
+    <main id="poem">
+        <header class="stanza" data-scene="title">
+            <h1><span>My Bubi Alamlam,</span> <span>Sumsum</span></h1>
+            <p>For Mekai,<br>Thank you for the 2026</p>
+        </header>
+
+        <section class="stanza" data-scene="shoulder" aria-label="First stanza">
+            <p>You can cry on my shoulders</p>
+            <p>Tug on my sleeve</p>
+            <p>My tiny little finch, you are my home</p>
+            <p>I will hold you dear, please don’t fly away.</p>
+        </section>
+
+        <section class="stanza" data-scene="meow" aria-label="Second stanza">
+            <p>If I was a puppy, would you be my kitty?</p>
+            <p>Teach me how to meow</p>
+            <p>We will meow, you and I.</p>
+            <p>I will give you snifsnifs.</p>
+        </section>
+
+        <section class="stanza" data-scene="kiss" aria-label="Third stanza">
+            <p>Your lips, soft like bread</p>
+            <p>Is it selfish of me to kiss them?</p>
+            <p>Why are you smiling?</p>
+            <p>Did you eat your favorite noodles again?</p>
+        </section>
+
+        <section class="stanza" data-scene="peek" aria-label="Fourth stanza">
+            <p>Oh, don’t hide that face of yours.</p>
+            <p>I want to see that smile.</p>
+            <p>Please peek at me through your fingers.</p>
+            <p class="inset">Is that the light in your eyes,</p>
+            <p class="inset">or am I already seeing you in a wedding dress?</p>
+        </section>
+
+        <section class="stanza" data-scene="dream" aria-label="Fifth stanza">
+            <p>My bubi, alamlam</p>
+            <p>Let’s eep and go to dreamland</p>
+            <p class="inset">I want to wake up next to you</p>
+            <p>I will give you hughug and spinspin.</p>
+            <p>I’ll catch you if you get dizzy.</p>
+            <p>Will you still make me biscuits?</p>
+        </section>
+
+        <section class="stanza" data-scene="wish" aria-label="Last stanza">
+            <p>Sometimes, if I wish hard enough, it will come true.</p>
+            <p class="inset">It did, and it was you.</p>
+        </section>
+    </main>
+
+    <nav id="path" aria-label="Stanzas">
+        <button id="back" class="arrow" aria-label="Previous stanza">
+            <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M5 0h1v1H5zM4 1h2v1H4zM3 2h2v1H3zM2 3h2v2H2zM3 5h2v1H3zM4 6h2v1H4zM5 7h1v1H5z"/></svg>
+        </button>
+        <ol id="stars"></ol>
+        <button id="next" class="arrow" aria-label="Begin">
+            <svg viewBox="0 0 8 8" shape-rendering="crispEdges"><path d="M2 0h1v1H2zM2 1h2v1H2zM3 2h2v1H3zM4 3h2v2H4zM3 5h2v1H3zM2 6h2v1H2zM2 7h1v1H2z"/></svg>
+        </button>
+    </nav>
+
+    <button id="sound" aria-label="Sound" aria-pressed="true">
+        <svg viewBox="0 0 12 10" shape-rendering="crispEdges">
+            <path d="M0 3h2v4H0zM2 2h1v6H2zM3 1h1v8H3zM4 0h1v10H4z"/>
+            <path class="waves" d="M7 3h1v4H7zM9 1h1v1H9zM10 2h1v6h-1zM9 8h1v1H9z"/>
+            <path class="mute" d="M7 3h1v1H7zM8 4h1v2H8zM9 3h1v1H9zM7 6h1v1H7zM9 6h1v1H9z"/>
+        </svg>
+    </button>
+
+    <script src="js/atlas.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/stage.js"></script>
+    <script src="js/scenes.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
