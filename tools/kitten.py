@@ -109,7 +109,7 @@ def plume(p, spine, widths, rings, tip, swing=0):
             place = t * (len(widths) - 1)
             k = min(int(place), len(widths) - 2)
             half = widths[k] + (widths[k + 1] - widths[k]) * (place - k)
-            tuft = 1.8 * (t * 5 % 1) if .2 < t < .8 else 0              # grows, then steps back in
+            tuft = 2.4 * (t * 4 % 1) if .2 < t < .85 else 0              # a few deep tufts
             if far <= half + tuft:
                 side = ((x + .5 - line[i][0]) + (y + .5 - line[i][1]) * .6) / max(half, 1)
                 along = t + .035 * abs(side)                             # rings curve round the tube
@@ -120,8 +120,8 @@ def plume(p, spine, widths, rings, tip, swing=0):
 # ---------- her face ----------
 
 EYE = {"k": INK, "w": "#FFFFFF", "t": IRIS, "T": IRIS_LIT}
-OPEN = [".kkkk.", "kwwkkk", "kwwkkk", "ktkktk", "kttTTk", ".kTTk."]
-OPEN_FAR = [".kkk.", "kwwkk", "kwwkk", "kkktk", "ktTTk", ".kTk."]
+OPEN = [".kkkk.", "kwwkkk", "kwwkkk", "ktkktk", "kttTTk", ".kkkk."]
+OPEN_FAR = [".kkk.", "kwwkk", "kwwkk", "kkktk", "ktTTk", ".kkk."]
 
 
 def eye(p, x, y, mood, is_left, far=False):
@@ -164,13 +164,13 @@ def noodles(p, x, short):
             p.dot(x + step, 33 + j, NOODLE)
 
 
-FEATHER = ["tt.....", "tTTt...", ".TtTTt.", ".tTtTTt", "..tTtTt", "...ttTt", ".....tt"]
+FEATHER = ["TT......", "tTTT....", ".tttTT..", "..tttTT.", "....tttq"]
 
 
 def feather(f, x, y, flip=False):
     """The finch's feather. The bottom corner, where the quill is, is tucked into her fur."""
     picture = [row[::-1] for row in FEATHER] if flip else FEATHER
-    f.part(lambda p: grid(p, x, y, picture, {"t": KNIT[1], "T": KNIT[0]}), QUILL)
+    f.part(lambda p: grid(p, x, y, picture, {"t": KNIT[1], "T": KNIT[0], "q": PINK[1]}), QUILL)
 
 
 # ---------- her head ----------
@@ -210,12 +210,7 @@ M = ["s........s",
      "s..ssss..s",
      "s...ss...s",
      "s........s"]
-M_FROM_THE_SIDE = ["s.....s",
-                   "ss...ss",
-                   "sss.sss",
-                   "s.sss.s",
-                   "s..s..s",
-                   "s.....s"]
+CROWN_TUFT = ["...g....", ".g.gg.g.", ".gggggg."]
 CHEEK_BAR = ["ss...", ".ssss"]
 
 
@@ -233,6 +228,9 @@ def head(f, facing=0, mood="open", mouth="smile", ears=0, dx=0, dy=0, bars=1, sl
 
     def fur(p):
         rows(p, 13 + dy, moved(spans, dx), GINGER)
+        grid(p, 28 + dx, 10 + dy, CROWN_TUFT, FLAT)
+        if facing:                                          # a bar from her eye, so the turned side isn't bare
+            mark(p, across(43, 5), 21 + dy, CHEEK_BAR, flip=not right)
         if slurping == "short":                             # a mouthful: her cheeks swell
             rows(p, 29, [(left - 1, right + 1) for left, right in spans[16:22]], GINGER)
         rows(p, 28 + dy, moved(cream, dx), CREAM, inside=True)
@@ -261,12 +259,12 @@ def head(f, facing=0, mood="open", mouth="smile", ears=0, dx=0, dy=0, bars=1, sl
         if slurping:
             noodles(p, middle - 1, slurping == "short")
     f.part(lower_face, None)
-    feather(f, 12 + dx, 13 + dy)
+    feather(f, 13 + dx, 15 + dy)
 
 
 # ---------- her body ----------
 
-TORSO = both_sides([26, 25, 24, 24, 23, 23, 22, 22, 22, 21, 21, 21, 20, 20, 19, 19, 19, 19, 19, 20, 20, 21, 22, 23])   # y 39 to 62
+TORSO = both_sides([26, 25, 24, 24, 23, 22, 21, 20, 22, 21, 21, 20, 20, 19, 19, 18, 17, 19, 19, 20, 20, 21, 22, 23])   # y 39 to 62
 FLANK = ["sss..", ".ssss"]
 RUFF = ["..cccccccccccccc..",
         "..cccccccccccccc..",
@@ -284,9 +282,9 @@ RUFF = ["..cccccccccccccc..",
 
 def tail(f, swing=0, flip=False, root=37):
     def draw(p):
-        spine = [(root, 60), (62, 65), (46, 43), (56, 38)]
+        spine = [(root, 60), (59, 65), (45, 44), (54, 39)]
         plume(p, [(64 - x, y) for x, y in spine] if flip else spine,
-              [1.6, 2.2, 3.2, 3.8, 4.1, 4, 3.5, 1.7], (.4, .53, .66, .79), .89, -swing if flip else swing)
+              [1.6, 2.8, 4.6, 5.6, 5.8, 5.4, 4.4, 2], (.4, .53, .66, .79), .89, -swing if flip else swing)
     f.part(draw)
 
 
@@ -317,8 +315,9 @@ def scarf(f):
     f.part(draw, WINE)
 
 
-def sitting(f, swing=0):
-    tail(f, swing)
+def sitting(f, swing=0, tail_shows=True):
+    if tail_shows:
+        tail(f, swing)
     f.part(lambda p: (foot(p, 22), foot(p, 42)))
 
     def torso(p):
@@ -338,9 +337,9 @@ def sitting(f, swing=0):
     scarf(f)
 
 
-def kitten(facing=0, mood="open", mouth="smile", swing=0, ears=0, slurping=None):
+def kitten(facing=0, mood="open", mouth="smile", swing=0, ears=0, slurping=None, tail_shows=True):
     f = Figure()
-    sitting(f, swing)
+    sitting(f, swing, tail_shows)
     head(f, facing, mood, mouth, ears, slurping=slurping)
     return f.image
 
@@ -381,7 +380,7 @@ def kitten_back():
         mark_both(p, 14, 30, CHEEK_BAR)
         light(p, 32, 26, 18, 13)
     f.part(fur)
-    feather(f, 45, 13, flip=True)
+    feather(f, 43, 15, flip=True)
     return f.image
 
 
@@ -392,7 +391,7 @@ HUG_NEAR_LEG = [(33, 43), (34, 42), (34, 41), (35, 41), (34, 41), (33, 40), (33,
 
 
 def kitten_hug(right=False):
-    """Held up in his arms: her cheek under his chin, one paw on his sweater, her hind feet dangling."""
+    """Held up in his arms: her cheek under his chin, her hind feet dangling."""
     f = Figure()
 
     def side(spans):
@@ -415,14 +414,6 @@ def kitten_hug(right=False):
         mark(p, at(35, 6), 55, ["...sss", "ssss.."], flip=right)
         light(p, 33, 50, 12, 13)
     f.part(torso)
-
-    def arm(p):                                             # low enough to show under his arm
-        rows(p, 43, side([(26, 32), (24, 32), (22, 32), (20, 32), (19, 31), (18, 30), (17, 28), (15, 26), (13, 24),
-                          (12, 22), (11, 20), (11, 18), (12, 17), (13, 16)]), GINGER)
-        rows(p, 50, side([(11, 17), (11, 18), (11, 18), (11, 18), (11, 18), (11, 18), (11, 18)]), CREAM, inside=True)
-        mark(p, at(20, 5), 47, ["ss...", ".sss.", "..sss"], flip=right)
-        light(p, 24, 50, 12, 8)
-    f.part(arm)
 
     def wrap(p):
         rows(p, 40, side([(25, 43), (24, 44), (25, 44), (27, 42)]), PINK[1])
@@ -492,21 +483,26 @@ def lashes(p, y):
     grid(p, 88, y, [row[::-1] for row in picture], {"k": INK})
 
 
-BIG_FEATHER = ["tt..................",
-               "tTTtt...............",
-               ".tTTTTtt............",
-               ".tTqTTTTt...........",
-               "..tTqTTTTt.tt.......",
-               "..tTTqqTTTtTTt......",
-               "...tTTTqTTTTTTt.....",
-               "....tTTTqqTTTTt.....",
-               "..tttTTTTTqTTTTt....",
-               "...ttTTTTTTqTTtt....",
-               ".....ttttTTTqTTt....",
-               ".........tttTqtt....",
-               ".............tqq....",
-               "...............qq..."]
-FEATHER_AT = (5, 27)
+def slim_feather(width, height, plump):
+    """One smooth curve from the tip at the top left to the bare quill at the bottom right."""
+    picture = []
+    for y in range(height):
+        row = ""
+        for x in range(width):
+            t = (x * width + y * height) / (width ** 2 + height ** 2)           # how far along it, 0 to 1
+            off = ((y + .5) * width - (x + .5) * height) / math.hypot(width, height)      # above or below its middle
+            half = plump * math.sin(math.pi * clamp_01((t + .04) / .9)) ** .7
+            row += ("q" if t > .84 and abs(off) < 1 else "T" if abs(off) <= half and off < -.4 else "t" if abs(off) <= half else ".")
+        picture.append(row)
+    return picture
+
+
+def clamp_01(value):
+    return max(0, min(1, value))
+
+
+BIG_FEATHER = slim_feather(25, 15, 3.6)
+FEATHER_AT = (3, 25)
 
 
 def big_scarf(f):
@@ -581,24 +577,24 @@ def big_face(eyes, mouth="shy"):
         grid(p, 53, 73, smile, {"#": INK, "r": WINE, "p": PINK[1]})
     f.part(face, None)
     x, y = FEATHER_AT
-    f.part(lambda p: grid(p, x, y, BIG_FEATHER, {"t": KNIT[1], "T": KNIT[0], "q": "#FFF9F4"}), QUILL)
+    f.part(lambda p: grid(p, x, y, BIG_FEATHER, {"t": KNIT[1], "T": KNIT[0], "q": PINK[1]}), QUILL)
     return f.image
 
 
 FOREARM = both_sides([7, 8, 8, 9, 8, 8, 7, 10, 10, 9, 9, 8, 11, 11, 10, 10, 9, 12, 12, 11, 11, 10, 12, 12, 11, 11,
-                      13, 14, 15, 17, 19], 44)                                                # y 27 to 57
+                      10, 10, 9, 12, 12, 11, 11, 10, 12, 12, 11, 11, 10, 10, 9, 12, 12, 11, 11], 44)      # y 27 to 71
 PAW_EDGE = ["cccccccccccccccccccccccccccccccc"] * 6 + ["cccc.cccccc.ccccccccc.cccccc.ccc", ".cc...cccc...ccccccc...cccc..cc.",
             ".c.....cc....ccccccc....cc...c..", "..............ccccc.............", "...............ccc.............."]
 ARM_BAR = ["sssss.....................sssss.", "sssssssss.............ssssssssss", "..sssssssss.........ssssssssss..", "......sssss.........sssss......."]
 
 
 def big_foreleg(draw_paw):
-    """A raised foreleg seen from the back: ginger with bars, a cream mitten, a tufted elbow."""
-    f = Figure(44, 60)
+    """A raised foreleg seen from the back: ginger with bars, a cream mitten. It runs on down behind the blanket."""
+    f = Figure(44, 72)
 
     def fur(p):
         rows(p, 27, FOREARM, GINGER)
-        for y in (38, 47):
+        for y in (38, 47, 56, 65):
             mark(p, 6, y, ARM_BAR)
         grid(p, 6, 26, PAW_EDGE, FLAT)
         draw_paw(p)
@@ -682,6 +678,8 @@ def poses():
         "kitten_hug": kitten_hug(),
         "kitten_hug_right": kitten_hug(right=True),
         "kitten_dizzy": kitten(0, "dizzy", "wavy", swing=2, ears=1),
+        "kitten_caught_dizzy": kitten(0, "dizzy", "wavy", ears=1, tail_shows=False),      # her tail is behind him
+        "kitten_caught_happy": kitten(1, "happy", tail_shows=False),
         "kitten_head_sleep": kitten_head(0, "closed", "tiny"),
         "kitten_head_wake": kitten_head(-1),
         "kitten_head_smile": kitten_head(-1, "happy"),

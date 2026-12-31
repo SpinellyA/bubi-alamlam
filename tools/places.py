@@ -383,7 +383,7 @@ def window_seat(name, rain):
     p.rect(0, 191, W, 4, BLUSH)
     if not rain:                                             # sun through the two panes, on the seat only
         pane_light(p, ((280, 316), (322, 358)), 179, 191, 1.5, "#FFF3D6", .75)
-    for bx in range(45, W, 50):
+    for bx in range(20, W, 50):
         p.rect(bx, 188, 2, 2, BERRY)
     p.rect(0, 195, W, 2, INKTEAL)
     face = "#E3F1EF" if rain else "#EEF8F5"
@@ -550,7 +550,7 @@ def kitchen():
     table()
 
 
-TABLE_ROWS = (186, 189, 193, 198, 204)                       # squares get taller as they come nearer
+TABLE_ROWS = (186, 190, 195, 201, 209)                       # squares get taller as they come nearer
 
 
 def table():
@@ -559,20 +559,20 @@ def table():
     checks = (MILK, ROSE, BLUSH)
     hanging = ("#F9E6E4", "#F0B4C1", "#E08CA2")
     t.rect(0, 185, W, 1, "#8E4A66")
-    for y in range(186, 204):
+    for y in range(186, 209):
         row = sum(y >= edge for edge in TABLE_ROWS)
-        spread = .96 + .04 * (y - 186) / 17                  # the checks lean in towards the far edge
+        spread = .96 + .04 * (y - 186) / 22                  # the checks lean in towards the far edge
         for x in range(W):
             t.dot(x, y, checks[math.floor((x + .5 - CX) / (10 * spread)) % 2 + row % 2])
     for x in range(W):
         column = math.floor((x + .5 - CX) / 10) % 2
-        t.dot(x, 204, SEAM)                                  # the edge, where the cloth turns down
-        for y in range(205, 211 + (x % 10 not in (0, 9))):
-            t.dot(x, y, hanging[column + (y < 209)])
+        t.dot(x, 209, SEAM)                                  # the edge, where the cloth turns down
+        for y in range(210, 213 + (x % 10 not in (0, 9))):
+            t.dot(x, y, hanging[column + (y < 212)])
     for x in range(W):
-        for y in range(211, H):
+        for y in range(213, H):
             if not t.get(x, y)[3]:
-                t.dot(x, y, "#EFD3D3" if y < 213 else MILK)
+                t.dot(x, y, "#EFD3D3" if y < 215 else MILK)
     save(t, ART / "table.png")
 
 

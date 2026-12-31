@@ -57,7 +57,6 @@ def props():
                        ".wwppppw..", "..wwppww..", "...wwww..."], {"w": "#FFFFFF", "p": PINK[1]}, INK),
         "note": small(["..ww", "..w.", "..w.", "www.", "ww.."], {"w": "#FFFFFF"}, "#33888A"),
         "sniff": small([".ww..", "wwww.", "wwwww", ".www."], {"w": "#FFFFFF"}, "#EE9FB2"),
-        "puff": small(["..www...", ".wwwwww.", "wwwwwwww", "wwwwwwww", ".wwwwww.", "..ww.w.."], {"w": "#FFFFFF"}, "#F9C6D0"),
         "puff_big_1": puff_big([(26, 37, 9), (17, 43, 8), (35, 43, 8), (26, 46, 9), (17, 51, 7.5), (35, 51, 7.5), (26, 52, 7)]),
         "puff_big_2": puff_big([(26, 13, 12), (13, 18, 11), (39, 18, 11), (26, 24, 11), (11, 31, 10), (41, 31, 10), (20, 36, 10),
                                 (33, 37, 10), (12, 47, 11), (40, 47, 11), (26, 50, 9)]),

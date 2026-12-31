@@ -479,7 +479,7 @@ class KissScene extends Scene {
         }
     }
 
-    hint(t) { return { x: 366 - smooth(t) * 24, y: 184, press: t > .1 && t < .85 }; }
+    hint(t) { return { x: 366 - smooth(t) * 24, y: this.said === 3 ? 166 : 184, press: t > .1 && t < .85 }; }
 }
 
 // ---------- 4. "Please peek at me through your fingers" ----------
@@ -577,7 +577,7 @@ class PeekScene extends Scene {
         const { apart, drop } = this.paws;
         const paw = peeking && open < .58 ? "big_paw_spread" : "big_paw";
         const twitch = !stage.calm.matches && !this.held && open < .1 && time % 3 < .3 ? 1 : 0;
-        for (const side of [-1, 1]) stage.pose(paw, 320 + side * (apart + twitch), foot - 9 + drop);
+        for (const side of [-1, 1]) stage.pose(paw, 320 + side * (apart + twitch), foot + 3 + drop);
         stage.placeRows("sunset", 200);         // the blanket hides whatever is lower down
     }
 
@@ -624,7 +624,6 @@ class DreamScene extends Scene {
             return;
         }
         this.held = { ...at, angle: this.angle(at) };
-        this.turned = 0;
     }
 
     move(at) {
@@ -638,7 +637,6 @@ class DreamScene extends Scene {
         const near = Math.hypot(at.x - 320, at.y - 140) < 12;
         const amount = near ? slide / 60 : Math.max(Math.abs(turn), slide / 90);
         this.held = { ...at, angle };
-        this.turned += amount;
         this.wound = Math.min(1, this.wound + amount / 4.4);
         this.keepSpinning(amount);
     }
@@ -656,7 +654,7 @@ class DreamScene extends Scene {
     up() {
         if (!this.held) return;
         this.held = null;
-        if (this.turned < .25 || this.wound >= 1) this.respond();
+        this.respond();                         // big circle, small circle or tap: they all count
     }
 
     answer() {
@@ -768,7 +766,7 @@ class DreamScene extends Scene {
             stage.placeRows("quilt", 0, 183, breath);               // it rises and falls with them; the hem stays put
             stage.placeRows("quilt", 183);
         });
-        stage.dissolve(dream, () => stage.pose("cloud_bed", 320 + floatX, 187 + floatY));
+        stage.dissolve(dream, () => stage.pose("cloud_bed", 320 + floatX, 184 + floatY));
     }
 
     /** One hop: up from behind the quilt, then down on top of it. The bed is made while they are in the air. */
@@ -831,7 +829,7 @@ class DreamScene extends Scene {
         stage.shadow(hisX, BED, 34 - height / 3);
         stage.shadow(herX, BED);
         stage.pose(leap === 1 ? "puppy_catch" : over ? "puppy_left_happy" : "puppy_right", hisX, BED - height);
-        stage.pose(settled ? "kitten_right_happy" : "kitten_dizzy", herX, BED, { lean });
+        stage.pose(settled ? "kitten_caught_happy" : leap === 1 ? "kitten_caught_dizzy" : "kitten_dizzy", herX, BED, { lean });
         if (leap === 1) stage.pose("puppy_catch_arm", hisX, BED);
         if (!settled) for (let i = 0; i < 3; i++) {                 // stars round her head
             const a = (still ? 0 : dizzy * 5) + i * 2.1;
@@ -856,6 +854,7 @@ class DreamScene extends Scene {
 // ---------- 6. "if I wish hard enough" ----------
 
 const LANDED = 2.5;                      // seconds the star takes to reach the ground
+const TOGETHER = 4.8;                    // just after the last line appears
 const HER_X = 342;                       // finch, cloud and kitten, all on one spot
 
 class WishScene extends Scene {
@@ -949,8 +948,24 @@ class WishScene extends Scene {
             this.drawFallingStar();
             return;
         }
+        if (fall > TOGETHER) { this.drawTogether(foot); return; }
         stage.pose(fall < 3.4 ? "puppy_right" : this.wag("puppy_right_happy"), hisX, foot);
         drawChange(stage, fall - LANDED, HER_X, foot, fall < 3.4 ? "kitten_left" : "kitten_left_happy");
+    }
+
+    /** "It did, and it was you." They move closer, and he holds her. */
+    drawTogether(foot) {
+        const { stage } = this, near = smooth((this.fall - TOGETHER) / .7);
+        const hisX = Math.round(mix(302, 310, near)), herX = Math.round(mix(HER_X, 334, near));
+        stage.shadow(herX, foot);
+        if (near < 1) {
+            stage.pose("puppy_right_happy", hisX, foot);
+            stage.pose("kitten_left_happy", herX, foot);
+            return;
+        }
+        stage.pose("puppy_hug", hisX, foot);
+        stage.pose("kitten_hug", herX, foot);
+        stage.pose("puppy_hug_arm", hisX, foot);
     }
 
     /** Where the star is on its way down. Its curve swings out to the right, clear of his head. */

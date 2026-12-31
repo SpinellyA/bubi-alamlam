@@ -105,7 +105,8 @@ class Stage {
         for (let row = -3; row <= 2; row++) {
             const reach = Math.round(half * Math.sqrt(1 - ((row + .5) / 3) ** 2));
             for (let across = -reach; across < reach; across++) {
-                if ((middle + across + ground + row) % 2 === 0) this.dot(middle + across, ground + row, "#3A2238", 1, 1, .5);
+                const rim = Math.abs(row) > 1 || Math.abs(across) > reach - 4;       // soft edge, solid middle
+                if (!rim || (middle + across + ground + row) % 2 === 0) this.dot(middle + across, ground + row, "#3A2238", 1, 1, .24);
             }
         }
     }

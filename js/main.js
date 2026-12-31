@@ -223,7 +223,7 @@ class Poem {
         this.idle += this.pointer == null ? dt : 0;
         if (this.index > 0 && this.idle > 12 && !scene.finished && !change) {
             this.idle = 6;
-            scene.answer();
+            scene.respond();
         }
 
         scene.draw();
