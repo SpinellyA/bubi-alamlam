@@ -140,6 +140,23 @@ header.stanza p {
     transition-duration: 1.8s;
 }
 
+/* After the wish, the poem steps back and his note to her takes its place. */
+body.postnote section[data-scene="wish"] {
+    opacity: 0;
+    transition-duration: 1.2s;
+}
+
+body.postnote #postnote {
+    opacity: 1;
+    transition: opacity 1.8s 1s;
+}
+
+#postnote p {
+    color: #f9c6d0;
+    opacity: 1;
+    translate: 0 0;
+}
+
 @media (max-height: 740px) and (max-aspect-ratio: 1/1) {
     .stanza p {
         font-size: 1.0625rem;

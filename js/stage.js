@@ -149,7 +149,7 @@ class Stage {
     }
 
     /** A ring of them flying outwards, starting `distance` from the middle. */
-    burst(pose, x, y, count, speed, distance) {
+    burst(pose, x, y, count, speed, distance = 6) {
         for (let i = 0; i < count; i++) {
             const angle = i / count * Math.PI * 2;
             const across = Math.cos(angle), down = Math.sin(angle);

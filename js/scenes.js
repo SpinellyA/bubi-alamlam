@@ -861,6 +861,8 @@ const LANDED = 2.5;                      // seconds the star takes to reach the 
 const TOGETHER = 4.8;                    // just after the last line appears
 const HER_X = 342;                       // finch, cloud and kitten, all on one spot
 
+const POSTNOTE = 14;             // seconds after the wish is granted: the poem has been read, his note appears
+
 class WishScene extends Scene {
     lines = 2;
     mood = "night";
@@ -872,7 +874,7 @@ class WishScene extends Scene {
         this.fall = this.finished ? 9 : 0;      // seconds since the wish was granted
         this.granted = this.finished;
         this.taps = 0;
-        document.body.classList.remove("hush");
+        document.body.classList.remove("hush", "postnote");
     }
 
     down() {
@@ -909,6 +911,11 @@ class WishScene extends Scene {
                 this.finished = true;
                 this.mood = "night";
                 document.body.classList.remove("hush");
+            }
+            if (passed(POSTNOTE)) {
+                document.body.classList.add("postnote");
+                this.sound.sparkle([523, 659, 784, 1047], .16);
+                this.stage.burst("heart", 321, 140, 6, 20);
             }
             return;
         }

@@ -97,7 +97,7 @@ class Poem {
     /** Going back shows the whole stanza at once; anywhere else, it plays from its first line. */
     go(index, alreadyRead = false) {
         if (this.waiting || this.change || index < 0 || index >= SCENES.length) return;
-        document.body.classList.remove("hush");
+        document.body.classList.remove("hush", "postnote");
         this.pointer = null;
         this.change = { to: index, alreadyRead, age: 0, swapped: false };
         this.stanzas[this.index].classList.remove("here");
