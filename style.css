@@ -222,6 +222,7 @@ button svg {
 
 .arrow:hover svg,
 #sound:hover svg,
+#auto:hover svg,
 #stars button:hover svg {
     opacity: 1;
 }
@@ -239,13 +240,39 @@ button svg {
     50% { translate: 6px 0; }
 }
 
-#sound {
+#sound,
+#auto {
     position: fixed;
     top: max(8px, env(safe-area-inset-top));
     right: 10px;
 }
 
-#sound svg {
+#auto {
+    right: 58px;
+}
+
+#auto[aria-pressed="true"] .off {
+    display: none;
+}
+
+/* A line grows under the arrow while the page is about to turn. */
+#next {
+    position: relative;
+}
+
+#next::after {
+    content: "";
+    position: absolute;
+    left: 12px;
+    bottom: 6px;
+    width: 24px;
+    height: 3px;
+    background: currentColor;
+    transform-origin: left;
+    transform: scaleX(var(--turning, 0));
+}
+
+:is(#sound, #auto) svg {
     width: 24px;
     height: 20px;
     opacity: .75;
@@ -261,7 +288,7 @@ body[data-scene="title"] :is(#back, #stars) {
 }
 
 /* While the wish comes true there is nothing on screen but the wish. */
-body.hush :is(#path, #sound) {
+body.hush :is(#path, #sound, #auto) {
     opacity: 0;
     pointer-events: none;
 }

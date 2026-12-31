@@ -10,16 +10,20 @@ const SCENES = [
     ["wish", WishScene, "It will come true"],
 ];
 
+const TURN_AFTER = 7;             // seconds to enjoy a finished stanza before the page turns by itself
+
 class Poem {
     constructor() {
         this.stage = new Stage(document.getElementById("stage"));
         this.sound = new Sound();
-        this.read = new Set(this.remember());
+        this.read = new Set(this.recall("read") || []);
         this.stage.poemRead = this.read.has(SCENES.length - 1);
         this.stanzas = [...document.querySelectorAll(".stanza")];
         this.next = document.getElementById("next");
         this.back = document.getElementById("back");
         this.idle = 0;
+        this.rest = 0;               // seconds since a finished stanza was last touched
+        this.auto = this.recall("auto") !== false;
         this.change = null;          // while the picture dissolves: { to, alreadyRead, age, swapped }
         this.makeStars();
         this.listen();
@@ -53,7 +57,8 @@ class Poem {
     show(index, alreadyRead = false) {
         const [name, SceneClass] = SCENES[index];
         this.index = index;
-        this.idle = 0;
+        this.idle = this.rest = 0;
+        this.lingering = alreadyRead;   // she came back to look, so the page stays put
         this.stage.bits = [];
         document.body.dataset.scene = name;
         const lines = [...this.stanzas[index].querySelectorAll("p")];
@@ -68,6 +73,16 @@ class Poem {
         this.next.setAttribute("aria-label", index === 0 ? "Begin" : "Next stanza");
         this.next.classList.toggle("ready", false);
         this.markStars();
+    }
+
+    /** Turns the page once she has had time with a finished stanza. The last one stays. */
+    turnPage(dt) {
+        const waiting = this.auto && !this.lingering && !this.change && this.pointer == null
+            && this.index > 0 && this.index < SCENES.length - 1 && this.scene.finished;
+        this.rest = waiting ? this.rest + dt : 0;
+        const turning = Math.floor(clamp(this.rest / TURN_AFTER) * 8) / 8;
+        if (turning !== this.turning) this.next.style.setProperty("--turning", this.turning = turning);
+        if (this.rest >= TURN_AFTER) this.go(this.index + 1);
     }
 
     // ---------- the six stars along the bottom ----------
@@ -99,11 +114,15 @@ class Poem {
         this.read.add(this.index);
         this.stage.poemRead = this.read.has(SCENES.length - 1);
         this.markStars();
-        try { localStorage.setItem("poem-read", JSON.stringify([...this.read])); } catch { /* private browsing */ }
+        this.keep("read", [...this.read]);
     }
 
-    remember() {
-        try { return JSON.parse(localStorage.getItem("poem-read")) || []; } catch { return []; }
+    keep(name, value) {
+        try { localStorage.setItem(`poem-${name}`, JSON.stringify(value)); } catch { /* private browsing */ }
+    }
+
+    recall(name) {
+        try { return JSON.parse(localStorage.getItem(`poem-${name}`)); } catch { return null; }
     }
 
     // ---------- her touch, and the keyboard ----------
@@ -114,6 +133,7 @@ class Poem {
             this.sound.wake();
             if (this.change || this.pointer != null) return;
             this.pointer = event.pointerId;
+            this.rest = 0;
             canvas.setPointerCapture(event.pointerId);
             this.idle = 0;
             if (this.index === 0) this.begin();
@@ -137,7 +157,18 @@ class Poem {
         const speaker = document.getElementById("sound");
         speaker.onclick = () => speaker.setAttribute("aria-pressed", this.sound.toggle());
 
+        // after a mouse or finger press, give the keys back to the poem
+        addEventListener("click", event => { if (event.detail) event.target.closest?.("button")?.blur(); });
+        const turner = document.getElementById("auto");
+        turner.setAttribute("aria-pressed", this.auto);
+        turner.onclick = () => {
+            this.auto = !this.auto;
+            turner.setAttribute("aria-pressed", this.auto);
+            this.keep("auto", this.auto);
+        };
+
         addEventListener("keydown", event => {
+            this.rest = 0;
             if (event.ctrlKey || event.metaKey || event.altKey) return;
             const onButton = event.target.closest?.("button");
             if (event.key === "PageDown" || event.key === "ArrowRight") return this.go(this.index + 1);
@@ -174,11 +205,12 @@ class Poem {
         this.sound.mood = scene.mood;
         this.sound.music();
         if (this.index > 0 && scene.finished) this.finish();
+        this.turnPage(dt);
 
         // if she only watches, the poem goes on by itself, slowly
         this.idle += this.pointer == null ? dt : 0;
-        if (this.index > 0 && this.idle > 16 && !scene.finished && !change) {
-            this.idle = 9;
+        if (this.index > 0 && this.idle > 12 && !scene.finished && !change) {
+            this.idle = 6;
             scene.answer();
         }
 

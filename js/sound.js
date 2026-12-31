@@ -80,7 +80,7 @@ class Sound {
         this.tone(attempts[Math.min(tries, 2)], .45, { type: "sawtooth", volume: .15, soft: .04 });
     }
 
-    snif() { for (let i = 0; i < 12; i++) this.breath(.08, i * .13, i % 2 ? 2700 : 1800, .24); }
+    snif() { for (let i = 0; i < 9; i++) this.breath(.09, i * .17, i % 2 ? 2100 : 1500, .055); }
     kiss() { this.tone([500, 1150], .07, { volume: .2 }); this.sparkle([784, 988], .09); }
     knit(amount) { this.tone([300 + amount * 260, 340 + amount * 260], .05, { type: "triangle", volume: .07 }); }
     slurp() { this.breath(.35, 0, 1500, .2); this.tone([420, 900], .3, { volume: .07, delay: .05 }); }
