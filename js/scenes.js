@@ -624,6 +624,7 @@ class DreamScene extends Scene {
             return;
         }
         this.held = { ...at, angle: this.angle(at) };
+        this.counted = false;                   // has this touch brought its line yet?
     }
 
     move(at) {
@@ -654,7 +655,7 @@ class DreamScene extends Scene {
     up() {
         if (!this.held) return;
         this.held = null;
-        this.respond();                         // big circle, small circle or tap: they all count
+        if (!this.counted) this.respond();      // big circle, small circle or tap: each brings one line
     }
 
     answer() {
@@ -687,7 +688,10 @@ class DreamScene extends Scene {
     }
 
     tick(dt) {
-        if (this.held && this.wound >= 1 && this.ready && !this.allSaid) this.answer();
+        if (this.held && !this.counted && this.wound >= 1 && this.ready && !this.allSaid) {
+            this.counted = true;
+            this.answer();
+        }
         const goal = this.said - 1 + this.wound * .4;          // winding already hints at what comes next
         this.night += clamp(goal - this.night, -dt * .9, dt * .9);
 
