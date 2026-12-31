@@ -183,7 +183,7 @@ body.postnote #postnote {
 }
 
 body:not(.waiting) #countdown,
-body.waiting :is(h1, header p, section, #path, #auto) {
+body.waiting :is(h1, header p, section, #postnote, #path, #auto) {
     display: none;
 }
 
