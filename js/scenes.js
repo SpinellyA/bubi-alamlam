@@ -265,7 +265,7 @@ class MeowScene extends Scene {
 
     static apart = 49;
     static close = 42;                          // side by side, after the snifsnifs
-    static noses = 36;                          // exactly where the two noses meet
+    static squish = 29;                         // cheek squashed against cheek
 
     begin() {
         this.isKitty = this.finished;
@@ -311,11 +311,11 @@ class MeowScene extends Scene {
             this.sound.puppyMeow(this.tries++);
             this.stage.toss("note", 321, 154, { vx: -2, sway: 5 });
         }
-        const goal = this.sniffing ? MeowScene.noses : this.allSaid ? MeowScene.close : MeowScene.apart;
+        const goal = this.sniffing ? MeowScene.squish : this.allSaid ? MeowScene.close : MeowScene.apart;
         this.gap = toward(this.gap, goal, dt * 60);
-        if (this.sniffing && this.gap === MeowScene.noses && Math.random() < dt * 11) {
-            const side = Math.random() < .5 ? -1 : 1;           // little breaths, down and away from their faces
-            this.stage.toss("sniff", 322 + side * 5, 172, { vx: side * 15, vy: 10, life: .5 });
+        if (this.sniffing && this.gap === MeowScene.squish && Math.random() < dt * 11) {
+            const side = Math.random() < .5 ? -1 : 1;           // little puffs over their heads
+            this.stage.toss("sniff", 322 + side * 5, 143, { vx: side * 16, vy: -22, life: .6 });
         }
     }
 
@@ -324,22 +324,22 @@ class MeowScene extends Scene {
     draw() {
         const { stage, act, actAge, time } = this, foot = 197;
         stage.place("playroom");
-        // snifsnifs: noses squashed together, both sniffing as hard as they can. Gigil!
-        // They shake as one and nod in turns, so the noses never come apart.
-        const gigil = this.sniffing && !stage.calm.matches && this.gap === MeowScene.noses;
+        // snifsnifs: faces squashed together, both sniffing as hard as they can. Gigil!
+        // They shake as one and nod in turns, so they never come apart.
+        const gigil = this.sniffing && !stage.calm.matches && this.gap === MeowScene.squish;
         const beat = gigil ? Math.floor(actAge * 17) % 4 : 0;
         const middle = 322 + (gigil ? (beat < 2 ? 1 : -1) : 0), nod = beat % 2;
         const hisX = middle - Math.floor(this.gap / 2), herX = hisX + Math.round(this.gap);
 
+        const hisHop = act === "meow" && actAge > .55 && actAge < .7 ? 2 : 0;
         stage.shadow(hisX, foot);
+        stage.pose(this.hisPose, hisX, foot - hisHop - nod);
         if (!this.isKitty) this.drawAskedFinch(herX, foot);
         else if (act === "puff" && actAge < CHANGE.gone) drawChange(stage, actAge, herX, foot, "kitten_left_happy");
         else {
             stage.shadow(herX, foot);
             stage.pose(this.herPose, herX, foot - (gigil ? 1 - nod : act === "meow" && actAge < .15 ? 2 : 0));
         }
-        const hisHop = act === "meow" && actAge > .55 && actAge < .7 ? 2 : 0;
-        stage.pose(this.hisPose, hisX, foot - hisHop - nod);
     }
 
     get hisPose() {
@@ -417,7 +417,7 @@ class KissScene extends Scene {
         if (this.goal === LEAN) this.sound.knit(1);
         else if (this.goal === 0) {
             this.sound.kiss();
-            this.stage.toss("heart", 322, 158, { vy: -20, life: 1.7, sway: 6 });
+            this.stage.toss("heart", 321, 138, { vy: -15, life: 1.7, sway: 9 });
         } else {                                // noodles, obviously
             this.slurp = 0;
             this.sound.slurp();
@@ -449,7 +449,7 @@ class KissScene extends Scene {
         const bowlX = 358 + Math.round((1 - ease(this.bowl)) * 50);
         if (this.bowl) this.steam(bowlX + 9, 180);
         stage.pose(this.hisPose, 304 - Math.round(gap * 8), 208);
-        stage.pose(this.herPose, 340 + Math.round(gap * 9), 208);
+        stage.pose(this.herPose, 339 + Math.round(gap * 10), 208);
         stage.place("table");
         stage.shadow(311, 204, 20);
         stage.pose("bread", 318, 208);

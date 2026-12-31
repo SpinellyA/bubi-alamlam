@@ -34,6 +34,7 @@ MOUTHS = {
     "wonky": [".####.", "#rrr##", "#rppr#", "##pr#.", ".###.."],      # a very earnest, very wrong meow
     "meow": ["######", "#rrrr#", ".#pp#.", "..##.."],
     "sniff": ["##"],
+    "kiss": ["#.", ".#", "#."],
 }
 FACE_COLOURS = {"#": INK, "w": "#FFFFFF", "t": "#9FE0E6", "r": "#8E3A55", "p": "#F29DB3"}
 
@@ -219,33 +220,6 @@ def head(f, mood="open", mouth="smile", turn=0, x=32, y=23, perk=0):
         ear(f, x + 16, ear_y)
 
 
-def profile_head(f, mood, kissing):
-    """Leaning in to the right. The tip of his lips (or of his nose, sniffing) is at (50, 30)."""
-    x, y = 31, 23 if kissing else 25
-    ear(f, x + 13.2, y - 1, 4, 9)
-
-    def skull_and_muzzle(p):
-        ball(p, x, y, 15, 13.5, FUR)
-        blaze(p, (x + 5, y - 14), (x + 8, y + 3))
-        tuft(p, x, y - 17)
-        ball(p, 41.5, y + 6.5, 7.5, 5.5, CREAM)
-        if kissing:
-            stamp(p, 47, 25, [".###", "#o##", ".##."], {"#": INK, "o": "#9A7690"})
-            p.rect(48, 29, 2, 3, PINK[1])                    # puckered up
-            p.dot(48, 30, PINK[2])
-        else:
-            stamp(p, 48, 29, ["####", "#o##", ".###"], {"#": INK, "o": "#9A7690"})
-    f.part(skull_and_muzzle)
-
-    def face(p):
-        eyes(p, x + 2.5, x + 11.5, y - 2, mood)
-        p.rect(x - 1, y + 4, 3, 2, BLUSH)
-        if not kissing:
-            p.rect(46, y + 9, 2, 1, INK)                     # lips pressed together
-    f.part(face, None)
-    ear(f, x - 10, y + 3)
-
-
 # ---------- whole poses ----------
 
 def puppy(mood="open", mouth="smile", turn=0, wag=0, left_arm=True, perk=0):
@@ -267,19 +241,6 @@ def puppy_head(mood, turn=0):
     f = Figure()
     head(f, mood, turn=turn)
     return f.image
-
-
-def leaning_in(mood, kissing):
-    """Sitting as in puppy(), with his face stretched out towards her."""
-    f = Figure()
-    front_tail(f, 2)
-    hind_feet(f, 23.5, 40.5)
-    sweater(f)
-    resting_arm(f, RIGHT_ARM_X)
-    resting_arm(f, LEFT_ARM_X)
-    collar(f)
-    profile_head(f, mood, kissing)
-    return inked(f)
 
 
 def turned_body(f, side, far_arm=None):
@@ -384,8 +345,8 @@ def poses():
         "puppy_left_happy": puppy("happy", turn=-1),
         "puppy_wonky": puppy("open", "wonky", 1, perk=3),
         "puppy_meow": puppy("happy", "meow", 1, perk=2),
-        "puppy_sniff": leaning_in("gigil", kissing=False),
-        "puppy_kiss": leaning_in("closed", kissing=True),
+        "puppy_sniff": puppy("gigil", "sniff", 1, wag=2, perk=1),
+        "puppy_kiss": puppy("closed", "kiss", 1, wag=2),
         "puppy_hug": puppy_hug(1),
         "puppy_hug_arm": puppy_hug_arm(1),
         "puppy_hug_left": puppy_hug(-1),

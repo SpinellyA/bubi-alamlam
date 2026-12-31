@@ -141,6 +141,7 @@ MOUTHS = {
     "meow": (-2, ["kkkk", "krrk", "kppk", ".kk."]),
     "wavy": (-3, ["", ".k..k.", "k.kk.k"]),
     "tiny": (-1, ["", "kk"]),
+    "kiss": (-1, ["k.", ".k", "k."]),
     "slurp": (-2, [".kk.", "krrk", ".kk."]),
 }
 
@@ -263,39 +264,6 @@ def head(f, facing=0, mood="open", mouth="smile", ears=0, dx=0, dy=0, bars=1, sl
     feather(f, 12 + dx, 13 + dy)
 
 
-SIDE = [(26, 36), (23, 39), (21, 41), (20, 42), (19, 43), (18, 44), (18, 44), (17, 45), (17, 45), (17, 45),
-        (17, 46), (17, 46), (17, 46), (17, 46), (16, 46), (16, 47), (15, 48), (15, 49), (16, 46), (16, 47),
-        (17, 48), (18, 49), (19, 45), (21, 44), (24, 42), (28, 38)]
-SIDE_CREAM = [(14, 20), (14, 22), (14, 24), (14, 25), (14, 26), (14, 27), (14, 29), (14, 32), (14, 36), (14, 38), (14, 38)]
-
-
-def head_from_the_side(f, mood, kissing=False):
-    """Nearly in profile, facing left. Her nose (or her pucker, when kissing) touches x = 14 on row 30."""
-    dy = -3 if kissing else 0
-    ear(f, 19, 8 + dy)                                      # the far ear
-    ear(f, 33, 7 + dy, flip=True)
-    feather(f, 14, 12 + dy)
-
-    def fur(p):
-        rows(p, 13 + dy, SIDE, GINGER)
-        rows(p, 28 + dy, SIDE_CREAM, CREAM, inside=True)
-        mark(p, 20, 15 + dy, M_FROM_THE_SIDE)
-        mark(p, 42, 25 + dy, CHEEK_BAR, flip=True)
-        light(p, 32, 26 + dy, 18, 13)
-    f.part(fur)
-
-    def face(p):
-        eye(p, 17, 22 + dy, mood, True, far=True)
-        eye(p, 26, 22 + dy, mood, False)
-        p.rect(22, 31 + dy, 3, 2, BLUSH)
-        grid(p, 14, 29 + dy, ["kpp", "kpp", ".kp"], {"k": INK, "p": PINK[2]})
-        if kissing:
-            grid(p, 14, 32 + dy, [".kk", "krr", ".kk"], {"k": INK, "r": PINK[2]})
-        else:
-            grid(p, 16, 32 + dy, ["k..", ".kk"], {"k": INK})
-    f.part(face, None)
-
-
 # ---------- her body ----------
 
 TORSO = both_sides([26, 25, 24, 24, 23, 23, 22, 22, 22, 21, 21, 21, 20, 20, 19, 19, 19, 19, 19, 20, 20, 21, 22, 23])   # y 39 to 62
@@ -381,13 +349,6 @@ def kitten_head(facing=0, mood="open", mouth="smile"):
     """Only her head, for lying in bed."""
     f = Figure()
     head(f, facing, mood, mouth, bars=2)
-    return f.image
-
-
-def kitten_from_the_side(mood, kissing=False, swing=0):
-    f = Figure()
-    sitting(f, swing)
-    head_from_the_side(f, mood, kissing)
     return f.image
 
 
@@ -712,8 +673,8 @@ def poses():
         "kitten_left_happy": kitten(-1, "happy", swing=2),
         "kitten_right_happy": kitten(1, "happy", swing=2),
         "kitten_meow": kitten(-1, "happy", "meow", ears=1),
-        "kitten_sniff": kitten_from_the_side("gigil", swing=2),
-        "kitten_kiss": kitten_from_the_side("closed", kissing=True, swing=2),
+        "kitten_sniff": kitten(-1, "gigil", "tiny", swing=2, ears=1),
+        "kitten_kiss": kitten(-1, "closed", "kiss", swing=2),
         "kitten_noodle": kitten(0, "happy", "slurp", slurping="long"),
         "kitten_noodle_left": kitten(-1, "happy", "slurp", slurping="long"),
         "kitten_noodle_left_2": kitten(-1, "happy", "slurp", slurping="short"),
