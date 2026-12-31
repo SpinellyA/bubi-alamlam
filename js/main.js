@@ -25,6 +25,9 @@ const TURN_AFTER = 7;             // seconds to enjoy a finished stanza before t
 
 class Poem {
     constructor() {
+        this.midnight = new Midnight(OPENS_AT);
+        this.waiting = true;         // until midnight
+        this.party = 0;              // seconds of fireworks left
         this.stage = new Stage(document.getElementById("stage"));
         this.sound = new Sound();
         this.read = new Set(this.recall("read") || []);
@@ -41,8 +44,9 @@ class Poem {
     }
 
     async start() {
-        await this.stage.load();
+        await Promise.all([this.stage.load(), this.midnight.checkClock()]);
         this.show(0);
+        if (!this.midnight.left) this.open();
         let last = performance.now();
         const frame = now => {
             this.update(Math.min(.05, (now - last) / 1000));
@@ -52,11 +56,47 @@ class Poem {
         requestAnimationFrame(frame);
     }
 
+    // ---------- waiting for midnight ----------
+
+    tickClock() {
+        const { clock, picture, spoken, left } = this.midnight;
+        if (!left) {
+            this.open();
+            this.party = 7;                              // she was here when it struck twelve
+            this.sound.sparkle([523, 659, 784, 1047, 1319], .14, .12);
+            return;
+        }
+        if (clock === this.shownClock) return;
+        this.shownClock = clock;
+        const face = document.getElementById("clock");
+        face.innerHTML = picture;
+        face.setAttribute("aria-label", spoken);
+    }
+
+    open() {
+        this.waiting = false;
+        this.idle = 0;
+        document.title = "My Bubi Alamlam, Sumsum";
+        document.body.classList.remove("waiting");
+    }
+
+    fireworks(dt) {
+        const before = this.party;
+        this.party = Math.max(0, this.party - dt);
+        if (Math.floor(before / .7) === Math.floor(this.party / .7) || this.stage.calm.matches) return;
+        // two rings that open together, then drift down
+        const x = 272 + Math.random() * 96, y = 62 + Math.random() * 50, turn = Math.random();
+        for (let i = 0; i < 18; i++) {
+            const inner = i % 3 === 0, a = (i + turn) / 18 * Math.PI * 2, speed = inner ? 16 : 34;
+            this.stage.toss(inner ? "heart" : "spark", x, y, { vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 6, pull: 22, life: 1.4 });
+        }
+    }
+
     // ---------- moving between stanzas ----------
 
     /** Going back shows the whole stanza at once; anywhere else, it plays from its first line. */
     go(index, alreadyRead = false) {
-        if (this.change || index < 0 || index >= SCENES.length) return;
+        if (this.waiting || this.change || index < 0 || index >= SCENES.length) return;
         document.body.classList.remove("hush");
         this.pointer = null;
         this.change = { to: index, alreadyRead, age: 0, swapped: false };
@@ -205,13 +245,16 @@ class Poem {
     begin() {
         this.sound.wake();
         this.sound.sparkle([784, 988, 1175], .12);
-        this.go(1);
+        if (this.waiting) this.stage.burst("spark", STAR.x, STAR.y, 7, 26);       // not yet, but the star noticed
+        else this.go(1);
     }
 
     // ---------- every frame ----------
 
     update(dt) {
         const { stage, scene, change } = this;
+        if (this.waiting) this.tickClock();
+        if (this.party) this.fireworks(dt);
         scene.update(dt);
         stage.updateBits(dt);
         this.sound.mood = scene.mood;
@@ -241,7 +284,7 @@ class Poem {
 
     drawHint() {
         const { scene, stage, idle } = this;
-        if (this.change || this.pointer != null || scene.granted || this.index > 0 && scene.allSaid || idle < 2) return;
+        if (this.waiting || this.change || this.pointer != null || scene.granted || this.index > 0 && scene.allSaid || idle < 2) return;
         const t = (idle - 2) % 2.6 / 1.9;
         if (t > 1) return;
         const at = scene.hint(stage.calm.matches ? .5 : t);

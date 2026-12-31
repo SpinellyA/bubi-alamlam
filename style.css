@@ -147,6 +147,29 @@ header.stanza p {
     }
 }
 
+/* ---------- waiting for midnight ---------- */
+
+#countdown {
+    color: #f9c6d0;
+    font-size: clamp(1.0625rem, .8rem + 2vmin, 1.375rem);
+}
+
+#clock {
+    margin-top: 16px;
+    fill: var(--milk);
+}
+
+#clock svg {
+    display: block;
+    width: 195px;                   /* 39 squares wide, so each one is exactly 5 pixels */
+    margin-inline: auto;
+}
+
+body:not(.waiting) #countdown,
+body.waiting :is(h1, header p, section, #path, #auto) {
+    display: none;
+}
+
 /* ---------- finding the way ---------- */
 
 button {
@@ -328,6 +351,17 @@ body.hush :is(#path, #sound, #auto) {
 
     h1 {
         font-size: clamp(2rem, 4.6vw, 6rem);
+    }
+
+    #clock svg {
+        width: 234px;
+        margin-inline: 0;
+    }
+}
+
+@media (min-width: 1000px) and (min-height: 600px) {
+    #clock svg {
+        width: 390px;
     }
 }
 

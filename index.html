@@ -5,18 +5,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#0C2733">
     <meta name="robots" content="noindex">
-    <title>My Bubi Alamlam, Sumsum</title>
+    <title>For Mekai</title>
     <link rel="icon" href="art/icon.png">
     <link rel="preload" href="fonts/klee-one.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
-<body data-scene="title">
+<body data-scene="title" class="waiting">
     <canvas id="stage" aria-hidden="true"></canvas>
 
     <main id="poem">
         <header class="stanza" data-scene="title">
             <h1><span>My Bubi Alamlam,</span> <span>Sumsum</span></h1>
             <p>For Mekai,<br>Thank you for the 2026</p>
+            <div id="countdown">
+                <div>For Mekai</div>
+                <div id="clock" role="timer"></div>
+            </div>
         </header>
 
         <section class="stanza" data-scene="shoulder" aria-label="First stanza">
@@ -92,6 +96,7 @@
     <script src="js/sound.js"></script>
     <script src="js/stage.js"></script>
     <script src="js/scenes.js"></script>
+    <script src="js/midnight.js"></script>
     <script src="js/main.js"></script>
 </body>
 </html>
